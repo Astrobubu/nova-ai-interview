@@ -3,8 +3,28 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
 import ReactMarkdown from "react-markdown";
+import AssessmentDashboard from "@/components/AssessmentDashboard";
 
 type Status = "idle" | "uploading" | "ready" | "connecting" | "connected" | "speaking" | "assessing" | "ended" | "error";
+
+interface Assessment {
+  candidateName: string;
+  overallScore: number;
+  recommendation: string;
+  summary: string;
+  scores: {
+    technicalSkills: number;
+    communication: number;
+    problemSolving: number;
+    cultureFit: number;
+    experience: number;
+    enthusiasm: number;
+  };
+  strengths: string[];
+  concerns: string[];
+  verifiedSkills: string[];
+  nextSteps: string;
+}
 
 export default function InterviewPage() {
   const [status, setStatus] = useState<Status>("idle");
@@ -13,7 +33,7 @@ export default function InterviewPage() {
   const [cvAnalysis, setCvAnalysis] = useState<string | null>(null);
   const [cvText, setCvText] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
-  const [assessment, setAssessment] = useState<string | null>(null);
+  const [assessment, setAssessment] = useState<Assessment | null>(null);
 
   const peerConnection = useRef<RTCPeerConnection | null>(null);
   const dataChannel = useRef<RTCDataChannel | null>(null);
@@ -434,27 +454,12 @@ export default function InterviewPage() {
         {/* Interview ended */}
         {status === "ended" && (
           <div>
-            <div className="text-center mb-8">
-              <h1 className="text-3xl font-bold mb-4 text-white">Interview Complete</h1>
-              <p className="text-space-300">Here is your assessment report</p>
-            </div>
-
-            {/* Assessment Report */}
+            {/* Assessment Dashboard */}
             {assessment && (
-              <div className="bg-space-800 rounded-lg p-6 mb-8">
-                <h2 className="font-semibold text-lg mb-4 text-white">Space42 Assessment Report</h2>
-                <div className="prose prose-invert prose-sm max-w-none
-                  prose-headings:text-accent prose-headings:font-semibold prose-headings:mt-4 prose-headings:mb-2
-                  prose-p:text-space-200 prose-p:my-2
-                  prose-li:text-space-200 prose-li:my-1
-                  prose-strong:text-white
-                  prose-hr:border-space-600 prose-hr:my-4">
-                  <ReactMarkdown>{assessment}</ReactMarkdown>
-                </div>
-              </div>
+              <AssessmentDashboard assessment={assessment} />
             )}
 
-            <div className="flex gap-4 justify-center mb-8">
+            <div className="flex gap-4 justify-center mt-8 mb-8">
               <button
                 onClick={startNewInterview}
                 className="px-6 py-3 border border-space-500 text-white rounded-lg hover:bg-space-800 transition-colors"
