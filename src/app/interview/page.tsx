@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback, useEffect } from "react";
 import Link from "next/link";
+import ReactMarkdown from "react-markdown";
 
 type Status = "idle" | "uploading" | "ready" | "connecting" | "connected" | "speaking" | "assessing" | "ended" | "error";
 
@@ -110,7 +111,7 @@ export default function InterviewPage() {
 
       dc.onopen = () => {
         setStatus("connected");
-        addTranscript("Connected to Nova. The interviewer will start shortly...");
+        addTranscript("Connected to Nova, your Space42 AI Interviewer. The interview will begin shortly...");
       };
 
       dc.onmessage = (event) => {
@@ -270,7 +271,10 @@ export default function InterviewPage() {
     <div className="min-h-screen bg-space-900">
       <header className="border-b border-space-700">
         <div className="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
-          <Link href="/" className="text-2xl font-bold text-white">NOVA</Link>
+          <Link href="/" className="flex items-center gap-3">
+            <span className="text-2xl font-bold text-white">NOVA</span>
+            <span className="text-xs text-space-400 border-l border-space-600 pl-3">AI Interviewer</span>
+          </Link>
           <div className="flex items-center gap-3">
             <div className={`w-3 h-3 rounded-full ${getStatusColor()}`} />
             <span className="text-sm text-space-300">{getStatusText()}</span>
@@ -335,7 +339,9 @@ export default function InterviewPage() {
                 <h2 className="font-semibold text-white">CV Analysis</h2>
                 <span className="text-sm text-space-400">{fileName}</span>
               </div>
-              <div className="text-sm text-space-200 whitespace-pre-wrap">{cvAnalysis}</div>
+              <div className="prose prose-invert prose-sm max-w-none prose-p:text-space-200 prose-li:text-space-200 prose-strong:text-white">
+                <ReactMarkdown>{cvAnalysis}</ReactMarkdown>
+              </div>
             </div>
 
             <div className="flex gap-4 justify-center">
@@ -436,9 +442,14 @@ export default function InterviewPage() {
             {/* Assessment Report */}
             {assessment && (
               <div className="bg-space-800 rounded-lg p-6 mb-8">
-                <h2 className="font-semibold text-lg mb-4 text-white">Assessment Report</h2>
-                <div className="prose prose-sm max-w-none text-space-200 whitespace-pre-wrap">
-                  {assessment}
+                <h2 className="font-semibold text-lg mb-4 text-white">Space42 Assessment Report</h2>
+                <div className="prose prose-invert prose-sm max-w-none
+                  prose-headings:text-accent prose-headings:font-semibold prose-headings:mt-4 prose-headings:mb-2
+                  prose-p:text-space-200 prose-p:my-2
+                  prose-li:text-space-200 prose-li:my-1
+                  prose-strong:text-white
+                  prose-hr:border-space-600 prose-hr:my-4">
+                  <ReactMarkdown>{assessment}</ReactMarkdown>
                 </div>
               </div>
             )}
